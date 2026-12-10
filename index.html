@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Тайный Санта — Секция ИСТ БарГУ</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-dark: #070d19;
+      --card-bg: rgba(255, 255, 255, 0.06);
+      --card-border: rgba(255, 255, 255, 0.14);
+      --gold: #f5c364;
+      --gold-glow: rgba(245, 195, 100, 0.35);
+      --accent-red: #e63946;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #14284b 0%, #091224 50%, #040811 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      padding: 20px 16px 40px;
+    }
+
+    .aurora {
+      position: fixed;
+      top: -20%;
+      left: -20%;
+      width: 140%;
+      height: 60%;
+      background: radial-gradient(ellipse at center, rgba(45, 212, 191, 0.12) 0%, rgba(139, 92, 246, 0.08) 45%, transparent 70%);
+      filter: blur(45px);
+      z-index: 0;
+      pointer-events: none;
+      animation: pulseAurora 10s infinite alternate ease-in-out;
+    }
+
+    @keyframes pulseAurora {
+      0% { transform: translateY(0) scale(1); opacity: 0.7; }
+      100% { transform: translateY(20px) scale(1.08); opacity: 1; }
+    }
+
+    #snow-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+      animation: fadeDown 0.8s ease;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 14px;
+      background: rgba(245, 195, 100, 0.15);
+      border: 1px solid rgba(245, 195, 100, 0.4);
+      color: var(--gold);
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 32px;
+      background: linear-gradient(135deg, #ffffff 0%, #f5c364 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      animation: fadeUp 0.6s ease;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--gold);
+    }
+
+    .input-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input, textarea {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
+      padding: 13px 15px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      transition: all 0.25s ease;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 15px var(--gold-glow);
+    }
+
+    textarea {
+      resize: none;
+      height: 85px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f5c364 0%, #d99b26 100%);
+      color: #111827;
+      box-shadow: 0 8px 25px var(--gold-glow);
+    }
+
+    .btn-red {
+      background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+      color: #fff;
+      box-shadow: 0 8px 25px rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--text-muted);
+      margin-top: 10px;
+      font-size: 12px;
+      padding: 10px;
+    }
+
+    .status-banner {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .target-box {
+      background: linear-gradient(145deg, rgba(245, 195, 100, 0.15), rgba(230, 57, 70, 0.1));
+      border: 1px solid rgba(245, 195, 100, 0.35);
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .target-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .target-name {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+
+    .target-wish {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #e2e8f0;
+      font-style: italic;
+    }
+
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .time-block {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 4px;
+      text-align: center;
+    }
+
+    .time-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .time-lbl {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .user-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .user-item {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+    }
+
+    .user-item-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .user-item-wish {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .user-item-pair {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.12);
+      font-size: 12px;
+      color: var(--gold);
+    }
+
+    .loader-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-dark);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      transition: opacity 0.4s ease;
+    }
+
+    .spinner {
+      width: 42px;
+      height: 42px;
+      border: 3px solid rgba(245, 195, 100, 0.2);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+
+    .hidden { display: none !important; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-15px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+
+  <div class="aurora"></div>
+  <canvas id="snow-canvas"></canvas>
+
+  <div id="loader" class="loader-overlay">
+    <div class="spinner"></div>
+    <div style="font-size: 13px; color: var(--gold); letter-spacing: 1px;">Инициализация новогоднего протокола...</div>
+  </div>
+
+  <div class="container">
+    <div class="header">
+      <div class="badge">✨ Секция ИСиТ • БарГУ</div>
+      <h1>Тайный Санта</h1>
+      <div class="subtitle">Новогодний обмен подарками кафедры</div>
+    </div>
+
+    <!-- Блок 1: Обратный отсчет -->
+    <div id="timer-card" class="glass-card hidden">
+      <div class="card-title">⏳ До вручения подарков</div>
+      <div class="countdown" id="countdown">
+        <div class="time-block"><div class="time-val" id="d">00</div><div class="time-lbl">Дней</div></div>
+        <div class="time-block"><div class="time-val" id="h">00</div><div class="time-lbl">Часов</div></div>
+        <div class="time-block"><div class="time-val" id="m">00</div><div class="time-lbl">Мин</div></div>
+        <div class="time-block"><div class="time-val" id="s">00</div><div class="time-lbl">Сек</div></div>
+      </div>
+    </div>
+
+    <!-- Блок 2: Выпавший получатель -->
+    <div id="result-card" class="glass-card hidden">
+      <div class="target-box">
+        <div class="target-label">🎄 Ваша миссия — порадовать</div>
+        <div class="target-name" id="target-name">—</div>
+        <div class="target-wish" id="target-wish">Пожелания не указаны</div>
+      </div>
+    </div>
+
+    <!-- Блок 3: Регистрация участника -->
+    <div id="reg-card" class="glass-card">
+      <div class="card-title">🎁 Анкета участника</div>
+      <div class="input-group">
+        <label>Секретный код комнаты *</label>
+        <input type="text" id="room-code" placeholder="Введите код от организатора">
+      </div>
+      <div class="input-group">
+        <label>Ваше имя и фамилия *</label>
+        <input type="text" id="user-name" placeholder="Например: Иван Иванов">
+      </div>
+      <div class="input-group">
+        <label>Пожелания к подарку (необязательно)</label>
+        <textarea id="user-wish" placeholder="Напишите, чему вы будете рады, или оставьте поле пустым для сюрприза..."></textarea>
+      </div>
+      <button class="btn btn-gold" id="save-btn" onclick="registerUser()">Сохранить анкету ✨</button>
+      <div id="reg-status" class="status-banner hidden">✅ Вы в списке! Ожидайте запуска жеребьевки.</div>
+    </div>
+
+    <!-- Блок 4: Панель Администратора -->
+    <div id="admin-card" class="glass-card hidden">
+      <div class="card-title">👑 Панель Администратора</div>
+      
+      <div id="admin-controls">
+        <div class="input-group">
+          <label>Дата и время вручения подарков *</label>
+          <input type="datetime-local" id="event-date">
+        </div>
+        <button class="btn btn-red" onclick="startGame()">🎲 Запустить Тайного Санту</button>
+      </div>
+
+      <button class="btn btn-outline hidden" id="reset-btn" onclick="resetGame()">🔄 Сбросить статус игры (открыть регистрацию)</button>
+
+      <div style="margin-top: 18px;">
+        <label>Зарегистрированные коллеги (<span id="users-count">0</span>):</label>
+        <div class="user-list" id="admin-user-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ВСТАВЬТЕ СЮДА ССЫЛКУ НА ВАШ GOOGLE APPS SCRIPT
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwrjjP1ScQadXxcYXOlkxu_LF3LNKkeWwW_xjmKeNPKjliuNoq3ZAFlD-11TfCHZjG1/exec';
+
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+    tg.ready();
+
+    const userObj = tg.initDataUnsafe?.user;
+    const chatId = userObj ? String(userObj.id) : 'TEST_ADMIN_ID';
+
+    if (userObj && userObj.first_name) {
+      document.getElementById('user-name').value = [userObj.first_name, userObj.last_name].filter(Boolean).join(' ');
+    }
+
+    let timerInterval = null;
+
+    async function initApp() {
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'init', chatId: chatId })
+        });
+        const data = await res.json();
+
+        if (data.status === 'ok') {
+          if (data.user) {
+            document.getElementById('user-name').value = data.user.name;
+            document.getElementById('user-wish').value = data.user.wishlist;
+            document.getElementById('reg-status').classList.remove('hidden');
+            document.getElementById('save-btn').innerText = 'Обновить данные ✨';
+          }
+
+          if (data.gameStatus === 'STARTED' || data.gameStatus === 'FINISHED') {
+            document.getElementById('reg-card').classList.add('hidden');
+            
+            if (data.user && data.user.targetName) {
+              document.getElementById('result-card').classList.remove('hidden');
+              document.getElementById('target-name').innerText = data.user.targetName;
+              document.getElementById('target-wish').innerText = data.user.targetWishlist 
+                ? `«${data.user.targetWishlist}»` 
+                : 'Коллега решил сохранить интригу и не оставил пожеланий 🎁';
+            }
+
+            if (data.eventDate) {
+              document.getElementById('timer-card').classList.remove('hidden');
+              startCountdown(data.eventDate);
+            }
+          }
+
+          if (data.isAdmin) {
+            document.getElementById('admin-card').classList.remove('hidden');
+            renderAdminUsers(data.allUsers || [], data.gameStatus);
+            if (data.gameStatus !== 'OPEN') {
+              document.getElementById('admin-controls').classList.add('hidden');
+              document.getElementById('reset-btn').classList.remove('hidden');
+            }
+          }
+        }
+      } catch (e) {
+        tg.showAlert('Ошибка соединения с сервером. Проверьте API_URL.');
+      } finally {
+        document.getElementById('loader').classList.add('hidden');
+      }
+    }
+
+    async function registerUser() {
+      const code = document.getElementById('room-code').value.trim();
+      const name = document.getElementById('user-name').value.trim();
+      const wishlist = document.getElementById('user-wish').value.trim();
+
+      if (!code || !name) {
+        tg.showAlert('Пожалуйста, введите код комнаты и ваше имя!');
+        return;
+      }
+
+      const btn = document.getElementById('save-btn');
+      btn.disabled = true;
+      btn.innerText = 'Сохраняем...';
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'register',
+            chatId: chatId,
+            code: code,
+            name: name,
+            wishlist: wishlist
+          })
+        });
+        const data = await res.json();
+
+        if (data.status === 'ok') {
+          if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+          document.getElementById('reg-status').classList.remove('hidden');
+          btn.innerText = 'Обновить данные ✨';
+          initApp();
+        } else {
+          if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+          tg.showAlert(data.message);
+          btn.innerText = 'Сохранить анкету ✨';
+        }
+      } catch (e) {
+        tg.showAlert('Ошибка при сохранении');
+        btn.innerText = 'Сохранить анкету ✨';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function startGame() {
+      const eventDate = document.getElementById('event-date').value;
+      if (!eventDate) {
+        tg.showAlert('Укажите дату и время вручения подарков!');
+        return;
+      }
+
+      tg.showConfirm('Запустить жеребьевку? Всем участникам сразу придут сообщения от бота.', async (confirmed) => {
+        if (!confirmed) return;
+        
+        document.getElementById('loader').classList.remove('hidden');
+        try {
+          const res = await fetch(API_URL, {
+            method: 'POST',
+            body: JSON.stringify({
+              action: 'start_game',
+              chatId: chatId,
+              eventDate: new Date(eventDate).toISOString()
+            })
+          });
+          const data = await res.json();
+          if (data.status === 'ok') {
+            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+            location.reload();
+          } else {
+            tg.showAlert(data.message);
+            document.getElementById('loader').classList.add('hidden');
+          }
+        } catch (e) {
+          tg.showAlert('Ошибка при запуске');
+          document.getElementById('loader').classList.add('hidden');
+        }
+      });
+    }
+
+    async function resetGame() {
+      tg.showConfirm('Открыть регистрацию заново?', async (ok) => {
+        if (!ok) return;
+        document.getElementById('loader').classList.remove('hidden');
+        await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'reset_game', chatId: chatId })
+        });
+        location.reload();
+      });
+    }
+
+    function renderAdminUsers(users, status) {
+      document.getElementById('users-count').innerText = users.length;
+      const list = document.getElementById('admin-user-list');
+      list.innerHTML = '';
+
+      users.forEach(u => {
+        const item = document.createElement('div');
+        item.className = 'user-item';
+        let pairHtml = '';
+        if (status !== 'OPEN' && u.targetName) {
+          pairHtml = `<div class="user-item-pair">🎁 Дарит: <b>${u.targetName}</b></div>`;
+        }
+        item.innerHTML = `
+          <div class="user-item-header">
+            <span>${u.name}</span>
+            <span style="color:var(--text-muted); font-size:11px;">ID: ${u.chatId}</span>
+          </div>
+          <div class="user-item-wish">${u.wishlist ? 'Хочет: ' + u.wishlist : 'Без пожеланий'}</div>
+          ${pairHtml}
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function startCountdown(targetIso) {
+      const targetTime = new Date(targetIso).getTime();
+      if (timerInterval) clearInterval(timerInterval);
+
+      function update() {
+        const now = new Date().getTime();
+        const diff = targetTime - now;
+
+        if (diff <= 0) {
+          document.getElementById('countdown').innerHTML = 
+            `<div style="grid-column: span 4; text-align:center; color:var(--gold); font-weight:800; padding:10px;">🥂 Время дарить подарки!</div>`;
+          clearInterval(timerInterval);
+          return;
+        }
+
+        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const m = Math.floor((diff / 1000 / 60) % 60);
+        const s = Math.floor((diff / 1000) % 60);
+
+        document.getElementById('d').innerText = String(d).padStart(2, '0');
+        document.getElementById('h').innerText = String(h).padStart(2, '0');
+        document.getElementById('m').innerText = String(m).padStart(2, '0');
+        document.getElementById('s').innerText = String(s).padStart(2, '0');
+      }
+      update();
+      timerInterval = setInterval(update, 1000);
+    }
+
+    // Анимация снежинок на Canvas
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const snowflakes = Array.from({ length: 65 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: Math.random() * 2.8 + 1,
+      speedY: Math.random() * 1.2 + 0.4,
+      speedX: Math.random() * 0.6 - 0.3,
+      opacity: Math.random() * 0.6 + 0.2
+    }));
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, width, height);
+      snowflakes.forEach(f => {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+        ctx.fill();
+
+        f.y += f.speedY;
+        f.x += f.speedX;
+
+        if (f.y > height) {
+          f.y = -5;
+          f.x = Math.random() * width;
+        }
+        if (f.x > width) f.x = 0;
+        if (f.x < 0) f.x = width;
+      });
+      requestAnimationFrame(drawSnow);
+    }
+
+    drawSnow();
+    initApp();
+  </script>
+</body>
+</html>
